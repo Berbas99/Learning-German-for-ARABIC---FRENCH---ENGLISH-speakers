@@ -1,0 +1,1852 @@
+index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>German Week 1 — Tap to Pronounce &amp; Nightly Quiz</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --good: #16a34a;
+      --good-soft: #ecfdf5;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --gold: #d97706;
+      --gold-soft: #fffbeb;
+      --radius: 18px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html { background: #f3f5f9; color-scheme: light; }
+    body {
+      margin: 0;
+      background-color: #f3f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 56px;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Hero Header */
+    header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
+    .flag-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #111827 0%, #111827 33.3%, #dc2626 33.3%, #dc2626 66.6%, #f59e0b 66.6%, #f59e0b 100%);
+    }
+    .header-grid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-square {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Circular Progress Ring */
+    .ring-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 48px;
+      height: 48px;
+    }
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255,255,255,0.14);
+      stroke-width: 4.5;
+    }
+    .ring-fg {
+      fill: none;
+      stroke: #38bdf8;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Speed Toggle */
+    .speed-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.1);
+      padding: 4px;
+      border-radius: 99px;
+    }
+    .speed-btn {
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .speed-btn.active {
+      background: #fff;
+      color: #0f172a;
+    }
+
+    .header-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .legend-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-dot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.09);
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      color: #e2e8f0;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Main Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 11px 8px;
+      border-radius: 15px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s, background 0.15s, color 0.15s;
+    }
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Day Strip */
+    .day-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+    .day-pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+      transition: transform 0.12s;
+    }
+    .day-pill:active { transform: scale(0.95); }
+    .day-pill.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    /* Voice Banner */
+    .voice-banner {
+      background: var(--gold-soft);
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .voice-banner.show { display: block; }
+
+    /* Section Banner */
+    .day-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .day-banner h2 {
+      margin: 0 0 4px;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+    .day-banner p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .day-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 11px;
+      flex-wrap: wrap;
+    }
+    .key-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .key-tile {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .key-tile .k-sym {
+      display: inline-grid;
+      place-items: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.74rem;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .btn-sm:active { transform: scale(0.96); }
+    .btn-sm.primary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #bfdbfe;
+    }
+
+    /* Phrase & Story Cards */
+    .card-list {
+      display: grid;
+      gap: 12px;
+    }
+    .phrase-card, .story-line {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .phrase-card.mastered, .story-line.mastered {
+      border-color: #86efac;
+      background: #f7fef9;
+    }
+    .speaking {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .german-text {
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+    .meaning-text {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+    .phonetic-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      font-size: 0.81rem;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .chip-ar {
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      direction: rtl;
+      font-size: 0.9rem;
+    }
+    .chip-en {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .tip-text {
+      margin: 9px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .card-btns {
+      display: flex;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s;
+    }
+    .circle-btn:active { transform: scale(0.92); }
+    .circle-btn.speak {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+    .circle-btn.done {
+      background: #16a34a;
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Award-Style Sound Hacks Cards */
+    .sound-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--theme-color, #2563eb);
+    }
+    .sound-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .sound-square {
+      min-width: 54px;
+      height: 54px;
+      padding: 0 8px;
+      border-radius: 16px;
+      background: var(--theme-soft, #eff6ff);
+      color: var(--theme-color, #2563eb);
+      border: 2px solid var(--theme-border, #bfdbfe);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .sound-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .sound-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .sound-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: var(--theme-soft, #eff6ff);
+      color: var(--theme-color, #2563eb);
+    }
+
+    .variation-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .var-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 8px;
+    }
+    .num-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--theme-color, #2563eb);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .var-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+    .var-formula {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 8px 35px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--theme-border, #bfdbfe);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--theme-color, #2563eb);
+    }
+    .var-bullets {
+      list-style: none;
+      margin: 0 0 10px;
+      padding: 0 0 0 6px;
+    }
+    .var-bullets li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .var-bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--theme-color, #2563eb);
+      opacity: 0.75;
+    }
+
+    /* 3-Example Word Tiles Grid */
+    .example-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 480px) {
+      .example-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .word-tile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .word-tile:active { transform: scale(0.97); }
+    .word-tile:hover { border-color: var(--theme-color, #2563eb); }
+    .tile-play {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--theme-soft, #eff6ff);
+      color: var(--theme-color, #2563eb);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    .tile-body {
+      min-width: 0;
+    }
+    .tile-de {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-cue {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--theme-color, #2563eb);
+    }
+    .tile-mean {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Story reveal */
+    .story-en {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .story-en.show { display: block; }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .quiz-dots {
+      display: flex;
+      gap: 7px;
+      margin: 10px 0 14px;
+    }
+    .q-dot {
+      width: 26px;
+      height: 8px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      transition: background 0.2s;
+    }
+    .q-dot.current { background: var(--accent); }
+    .q-dot.ok { background: var(--good); }
+    .q-dot.no { background: var(--bad); }
+
+    .quiz-q {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 6px 0 14px;
+    }
+    .quiz-options {
+      display: grid;
+      gap: 9px;
+    }
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .opt-btn:active { transform: scale(0.985); }
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.correct {
+      background: var(--good-soft);
+      border-color: var(--good);
+      color: var(--good);
+    }
+    .opt-btn.correct .opt-letter { background: var(--good); color: #fff; }
+    .opt-btn.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+    .opt-btn.wrong .opt-letter { background: var(--bad); color: #fff; }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.good { background: var(--good-soft); color: var(--good); }
+    .quiz-feedback.bad { background: var(--bad-soft); color: var(--bad); }
+
+    .big-btn {
+      width: 100%;
+      margin-top: 12px;
+      border: 0;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 800;
+      padding: 13px;
+      border-radius: 13px;
+      cursor: pointer;
+    }
+    .big-btn.whatsapp { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .big-btn.secondary { background: #e2e8f0; color: #0f172a; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="flag-bar"></div>
+      <div class="header-grid">
+        <div class="brand">
+          <div class="logo-square">DE</div>
+          <div>
+            <h1>German Week 1 Starter</h1>
+            <p class="subtitle">Tap any tile to hear German • Arabic, French &amp; English</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="speed-box" role="group" aria-label="Speech speed">
+            <button type="button" class="speed-btn" id="speedSlow">🐢 0.7x</button>
+            <button type="button" class="speed-btn active" id="speedNormal">⚡ 1.0x</button>
+          </div>
+          <div class="ring-wrap" title="Memorized progress">
+            <svg viewBox="0 0 48 48">
+              <circle class="ring-bg" cx="24" cy="24" r="19"></circle>
+              <circle class="ring-fg" id="ringFg" cx="24" cy="24" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+            </svg>
+            <div class="ring-text" id="ringPct">0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="header-foot">
+        <span id="progressLabel">Memorized: 0 / 56 items</span>
+        <div class="legend-pills">
+          <span class="mini-dot-pill"><span class="dot" style="background:#4ade80;"></span>عربي</span>
+          <span class="mini-dot-pill"><span class="dot" style="background:#c084fc;"></span>FR</span>
+          <span class="mini-dot-pill"><span class="dot" style="background:#60a5fa;"></span>EN</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="voice-banner" id="voiceBanner">
+      🔊 <strong>Better German Voice (10-sec fix):</strong> Your browser doesn't have a native German voice loaded yet, so pronunciation may sound robotic.<br>
+      • <strong>Android:</strong> Settings → Text-to-Speech → ⚙️ → Install voice data → <strong>German (Deutsch)</strong>.<br>
+      • <strong>iPhone:</strong> Settings → Accessibility → Spoken Content → Voices → <strong>German</strong>.<br>
+      • <strong>Tip:</strong> Always open this page in <strong>Chrome or Safari</strong> (not inside WhatsApp/HTML Viewer).
+    </div>
+
+    <nav class="mode-tabs" aria-label="Main sections">
+      <button type="button" class="mode-btn active" data-mode="lessons">📚 Week 1 Days</button>
+      <button type="button" class="mode-btn" data-mode="sounds">🗣️ Sound Hacks</button>
+      <button type="button" class="mode-btn" data-mode="quiz">📝 Nightly Quiz</button>
+    </nav>
+
+    <div id="dayStrip" class="day-strip" aria-label="Select Day"></div>
+    <main id="content">
+      <div style="background:#fffbeb;border:2px solid #f59e0b;color:#78350f;border-radius:16px;padding:16px;font-size:0.9rem;">
+        <h3 style="margin:0 0 6px;">⚠️ Opened in Phone HTML Viewer (Buttons &amp; Audio Blocked)</h3>
+        <p style="margin:0 0 8px;">Android's built-in HTML Viewer blocks JavaScript and audio, which makes interactive apps look blank.</p>
+        <p style="margin:0;"><strong>Fix:</strong> Open the shared <strong>web link</strong> in Chrome/Safari, or tap <strong>⋮ → Open with Chrome</strong>.</p>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const SOUNDS = [
+      {
+        tile: "CH",
+        group: "CH — 3 Variations",
+        badge: "Arabic + English",
+        color: "#4f46e5",
+        soft: "#eef2ff",
+        border: "#c7d2fe",
+        variations: [
+          {
+            title: "ch after a, o, u, au",
+            formula: "a / o / u / au + ch  →  Arabic خ",
+            bullets: [
+              "Exact throat sound خ (same as Arabic خالد).",
+              "Never pronounce this one as 'sh' or 'k'."
+            ],
+            examples: [
+              { de: "machen", cue: "مَخِن", mean: "to do" },
+              { de: "auch", cue: "أوخ", mean: "also" },
+              { de: "Buch", cue: "بوخ", mean: "book" }
+            ]
+          },
+          {
+            title: "ch after i, e, ä, ö, ü, l, r, n",
+            formula: "i / e / umlaut + ch  →  Soft flat-lip ش",
+            bullets: [
+              "Sounds like the airy 'h' in English 'huge' — softer than heavy Arabic ش.",
+              "Mouth hack: say 'ee' (إي) with smiling/flat lips, then blow air softly."
+            ],
+            examples: [
+              { de: "ich", cue: "إِشْ (ناعمة)", mean: "I" },
+              { de: "nicht", cue: "نِشْت (ناعمة)", mean: "not" },
+              { de: "sprechen", cue: "شْبْRِشِن", mean: "to speak" }
+            ]
+          },
+          {
+            title: "chs together",
+            formula: "c + h + s  →  ks (كْس)",
+            bullets: [
+              "When 'ch' is followed directly by 's' in the same root, it turns into 'ks'."
+            ],
+            examples: [
+              { de: "sechs", cue: "زِكْس", mean: "six" },
+              { de: "wachsen", cue: "ڤاكْسِن", mean: "to grow" },
+              { de: "wechseln", cue: "ڤِكْسِلْن", mean: "to change" }
+            ]
+          }
+        ]
+      },
+      {
+        tile: "R",
+        group: "R — 2 Variations (French R!)",
+        badge: "French wins",
+        color: "#e11d48",
+        soft: "#fff1f2",
+        border: "#fecdd3",
+        variations: [
+          {
+            title: "r at start of word or before a vowel",
+            formula: "r + vowel  →  French R (rouge, Paris)",
+            bullets: [
+              "Exact French R — NOT rolled Arabic ر.",
+              "Keep it light in the back of the throat."
+            ],
+            examples: [
+              { de: "rot", cue: "FR R-oht", mean: "red" },
+              { de: "Brot", cue: "b-FR R-oht", mean: "bread" },
+              { de: "drei", cue: "d-FR R-ai", mean: "three" }
+            ]
+          },
+          {
+            title: "r at end of word or -er",
+            formula: "word end / -er  →  Soft 'a'",
+            bullets: [
+              "Relaxes into a short 'a' sound at the end of a word or syllable.",
+              "Do NOT pronounce a strong R at the end of Wasser or hier."
+            ],
+            examples: [
+              { de: "Wasser", cue: "ڤاسا (vas-sa)", mean: "water" },
+              { de: "hier", cue: "هيا (hee-a)", mean: "here" },
+              { de: "sehr", cue: "زيا (zay-a)", mean: "very" }
+            ]
+          }
+        ]
+      },
+      {
+        tile: "ÜÖÄ",
+        group: "Umlauts — 3 Variations",
+        badge: "French wins",
+        color: "#7c3aed",
+        soft: "#f5f3ff",
+        border: "#ddd6fe",
+        variations: [
+          {
+            title: "ü (U-Umlaut)",
+            formula: "ü  →  French 'u' (tu, rue)",
+            bullets: [
+              "Identical to French 'u' — say 'ee' (إي) with rounded lips."
+            ],
+            examples: [
+              { de: "für", cue: "FR fu-a", mean: "for" },
+              { de: "fünf", cue: "fünf (FR u)", mean: "five" },
+              { de: "müde", cue: "mü-de (FR u)", mean: "tired" }
+            ]
+          },
+          {
+            title: "ö (O-Umlaut)",
+            formula: "ö  →  French 'eu' (peu, deux)",
+            bullets: [
+              "Identical to French 'eu' — say 'eh' with rounded lips."
+            ],
+            examples: [
+              { de: "schön", cue: "shöhn (FR eu)", mean: "nice" },
+              { de: "möchte", cue: "mösh-te (FR eu)", mean: "would like" },
+              { de: "hören", cue: "hö-Ren (FR eu)", mean: "to hear" }
+            ]
+          },
+          {
+            title: "ä (A-Umlaut)",
+            formula: "ä  →  French 'è' (père) / EN 'bed'",
+            bullets: [
+              "Open 'eh' sound, wider than normal German 'e'."
+            ],
+            examples: [
+              { de: "spät", cue: "شْپيت (FR è)", mean: "late" },
+              { de: "Männer", cue: "مِنا (me-na)", mean: "men" },
+              { de: "fährt", cue: "feRt (FR è)", mean: "drives / goes" }
+            ]
+          }
+        ]
+      },
+      {
+        tile: "W·V",
+        group: "W & V — 3 Variations",
+        badge: "English + French",
+        color: "#0284c7",
+        soft: "#f0f9ff",
+        border: "#bae6fd",
+        variations: [
+          {
+            title: "w (Always V)",
+            formula: "w  →  V (ڤ)",
+            bullets: [
+              "German W NEVER sounds like English W — it is always V."
+            ],
+            examples: [
+              { de: "wo", cue: "ڤو (vo)", mean: "where" },
+              { de: "wie", cue: "ڤي (vee)", mean: "how" },
+              { de: "wir", cue: "ڤيا (vee-a)", mean: "we" }
+            ]
+          },
+          {
+            title: "v in native German words",
+            formula: "native v  →  F (ف)",
+            bullets: [
+              "In everyday German words, V sounds like a clean English F."
+            ],
+            examples: [
+              { de: "vier", cue: "فيا (fee-a)", mean: "four" },
+              { de: "viel", cue: "فيل (feel)", mean: "much / a lot" },
+              { de: "verstehen", cue: "فِRْشْتيهِن", mean: "to understand" }
+            ]
+          },
+          {
+            title: "v in French / Latin loanwords",
+            formula: "loanword v  →  V (ڤ)",
+            bullets: [
+              "Words borrowed from French or Latin keep their normal V sound."
+            ],
+            examples: [
+              { de: "Reservierung", cue: "Re-zeR-vee-Roong", mean: "reservation" },
+              { de: "Universität", cue: "oo-nee-veR-zee-tèt", mean: "university" },
+              { de: "Vase", cue: "ڤازِه (vah-ze)", mean: "vase" }
+            ]
+          }
+        ]
+      },
+      {
+        tile: "S·SH",
+        group: "S / ß / SCH / SP / ST — 5 Variations",
+        badge: "Arabic + French",
+        color: "#059669",
+        soft: "#ecfdf5",
+        border: "#a7f3d0",
+        variations: [
+          {
+            title: "s before a vowel",
+            formula: "s + vowel  →  Z (ز)",
+            bullets: [
+              "A single 's' before a vowel buzzes like Z (never sharp S)."
+            ],
+            examples: [
+              { de: "sieben", cue: "زيبِن (zee-ben)", mean: "seven" },
+              { de: "sehr", cue: "زيا (zay-a)", mean: "very" },
+              { de: "suchen", cue: "زوخِن (zoo-khen)", mean: "to look for" }
+            ]
+          },
+          {
+            title: "ss, ß, or final s",
+            formula: "ss / ß / -s  →  Sharp S (س)",
+            bullets: [
+              "Double 'ss', 'ß', or 's' at the end of a word is always sharp S."
+            ],
+            examples: [
+              { de: "das", cue: "داس (das)", mean: "that / the" },
+              { de: "Wasser", cue: "ڤاسا (vas-sa)", mean: "water" },
+              { de: "Straße", cue: "شْتْRاسِه", mean: "street" }
+            ]
+          },
+          {
+            title: "sch",
+            formula: "sch  →  Arabic ش / FR 'ch' (chat)",
+            bullets: [
+              "Rounded-lip 'sh' sound — identical to Arabic ش."
+            ],
+            examples: [
+              { de: "Schule", cue: "شولِه (shoo-le)", mean: "school" },
+              { de: "Deutsch", cue: "دويْتْش (doytsh)", mean: "German" },
+              { de: "schön", cue: "شون (FR eu)", mean: "nice" }
+            ]
+          },
+          {
+            title: "sp- / st- at START of a word or root",
+            formula: "start sp / st  →  SHP / SHT (شْب / شْت)",
+            bullets: [
+              "Only at the start of a word (or root like ver-stehen): add 'sh' before p/t."
+            ],
+            examples: [
+              { de: "sprechen", cue: "شْبْRِشِن (shp)", mean: "to speak" },
+              { de: "Straße", cue: "شْتْRاسِه (sht)", mean: "street" },
+              { de: "Stadt", cue: "شْتات (shtat)", mean: "city" }
+            ]
+          },
+          {
+            title: "st / sp in the MIDDLE or END of a word",
+            formula: "mid / end st  →  Normal st (سْت)",
+            bullets: [
+              "Do NOT say 'sht' here — pronounce normal 'st' just like English."
+            ],
+            examples: [
+              { de: "ist", cue: "إِسْت (ist)", mean: "is" },
+              { de: "gestern", cue: "ڨِسْتَRْن (ges-teRn)", mean: "yesterday" },
+              { de: "fast", cue: "فاسْت (fast)", mean: "almost" }
+            ]
+          }
+        ]
+      },
+      {
+        tile: "Z·J·G",
+        group: "Z, J & G — 4 Variations",
+        badge: "Arabic + English",
+        color: "#d97706",
+        soft: "#fffbeb",
+        border: "#fde68a",
+        variations: [
+          {
+            title: "z (Always TS)",
+            formula: "z  →  TS (تْس like 'cats')",
+            bullets: [
+              "Always hit 't+s' together — never English Z."
+            ],
+            examples: [
+              { de: "zwei", cue: "تْسْڤاي (tsvai)", mean: "two" },
+              { de: "Zeit", cue: "تْسايت (tsait)", mean: "time" },
+              { de: "Zug", cue: "تْسوك (tsook)", mean: "train" }
+            ]
+          },
+          {
+            title: "j (Always Y)",
+            formula: "j  →  Y (ي like 'yes')",
+            bullets: [
+              "Never French 'j' and never English 'dj'."
+            ],
+            examples: [
+              { de: "ja", cue: "يا (ya)", mean: "yes" },
+              { de: "jetzt", cue: "يَتْسْت (yetst)", mean: "now" },
+              { de: "Jahr", cue: "يا (yah)", mean: "year" }
+            ]
+          },
+          {
+            title: "g (normal)",
+            formula: "g  →  Hard G (ڨ like 'go')",
+            bullets: [
+              "Always hard G (ڨ) — never Arabic غ and never French soft 'g'."
+            ],
+            examples: [
+              { de: "gut", cue: "ڨوت (goot)", mean: "good" },
+              { de: "gehen", cue: "ڨيهِن (gay-en)", mean: "to go" },
+              { de: "Geld", cue: "ڨِلْت (gelt)", mean: "money" }
+            ]
+          },
+          {
+            title: "-ig at the end of a word",
+            formula: "word end -ig  →  Soft -ish (إِشْ)",
+            bullets: [
+              "In Standard German, final '-ig' sounds like soft 'ish' (same as 'ich')."
+            ],
+            examples: [
+              { de: "zwanzig", cue: "تْسْڤانْتْسِش", mean: "twenty" },
+              { de: "richtig", cue: "Rِشْتِش", mean: "correct" },
+              { de: "wichtig", cue: "ڤِشْتِش", mean: "important" }
+            ]
+          }
+        ]
+      },
+      {
+        tile: "EI·IE",
+        group: "Vowel Combos — 4 Variations",
+        badge: "English + Arabic",
+        color: "#0d9488",
+        soft: "#f0fdfa",
+        border: "#99f6e4",
+        variations: [
+          {
+            title: "ei",
+            formula: "e + i  →  EN 'eye' (آي)",
+            bullets: [
+              "Cheat code: say the 2nd letter's English name (eI = eye)."
+            ],
+            examples: [
+              { de: "eins", cue: "آينْس (eyens)", mean: "one" },
+              { de: "mein", cue: "ماين (mine)", mean: "my" },
+              { de: "nein", cue: "ناين (nine)", mean: "no" }
+            ]
+          },
+          {
+            title: "ie",
+            formula: "i + e  →  Long 'ee' (إي)",
+            bullets: [
+              "Cheat code: say the 2nd letter's English name (iE = ee)."
+            ],
+            examples: [
+              { de: "wie", cue: "ڤي (vee)", mean: "how" },
+              { de: "vier", cue: "فيا (fee-a)", mean: "four" },
+              { de: "hier", cue: "هيا (hee-a)", mean: "here" }
+            ]
+          },
+          {
+            title: "eu / äu",
+            formula: "eu / äu  →  EN 'oy' (أوي)",
+            bullets: [
+              "Both 'eu' and 'äu' make the exact same 'oy' sound (like 'boy')."
+            ],
+            examples: [
+              { de: "heute", cue: "هويتِه (hoy-te)", mean: "today" },
+              { de: "Euro", cue: "أويRو (oy-Ro)", mean: "Euro" },
+              { de: "Deutsch", cue: "دويْتْش (doytsh)", mean: "German" }
+            ]
+          },
+          {
+            title: "au",
+            formula: "a + u  →  EN 'ow' (آو)",
+            bullets: [
+              "Like 'ow' in English 'how' or 'now'."
+            ],
+            examples: [
+              { de: "auch", cue: "أوخ (owkh)", mean: "also" },
+              { de: "Haus", cue: "هاوس (hows)", mean: "house" },
+              { de: "Frau", cue: "فْRاو (fRow)", mean: "woman" }
+            ]
+          }
+        ]
+      },
+      {
+        tile: "D·B·G",
+        group: "Final Hardening — 3 Variations",
+        badge: "Golden Rule",
+        color: "#ea580c",
+        soft: "#fff7ed",
+        border: "#fed7aa",
+        variations: [
+          {
+            title: "Final d",
+            formula: "word end d  →  t (ت)",
+            bullets: [
+              "At the end of a word, German 'd' sharpens into a clean 't'."
+            ],
+            examples: [
+              { de: "und", cue: "أونْت (oont)", mean: "and" },
+              { de: "Geld", cue: "ڨِلْت (gelt)", mean: "money" },
+              { de: "Abend", cue: "آبِنْت (ah-bent)", mean: "evening" }
+            ]
+          },
+          {
+            title: "Final b (or b before t)",
+            formula: "end b / bt  →  p (پ)",
+            bullets: [
+              "At the end of a word or before 't', 'b' sharpens into 'p'."
+            ],
+            examples: [
+              { de: "gibt", cue: "ڨيپْت (geept)", mean: "gives / there is" },
+              { de: "ab", cue: "أپ (ap)", mean: "from / off" },
+              { de: "gelb", cue: "ڨِلْپ (gelp)", mean: "yellow" }
+            ]
+          },
+          {
+            title: "Final g (or g before t)",
+            formula: "end g / gt  →  k (ك)",
+            bullets: [
+              "At the end of a word or before 't', 'g' sharpens into 'k' (except '-ig')."
+            ],
+            examples: [
+              { de: "Tag", cue: "تاك (tahk)", mean: "day" },
+              { de: "Zug", cue: "تْسوك (tsook)", mean: "train" },
+              { de: "sagt", cue: "زاكْت (zahkt)", mean: "says" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const DAYS = [
+      {
+        day: 1,
+        title: "Day 1: Survival & Sound Hacks",
+        goal: "Start talking in 15 minutes. Learn survival phrases so you never freeze in a real conversation.",
+        items: [
+          { id: "d1_1", de: "Hallo! Ich heiße...", ar: "هالو! إِشْ هايسِه...", en: "ha-lo! ish hai-se...", mean: "Hello! My name is...", tip: "ß = sharp double S." },
+          { id: "d1_2", de: "Guten Morgen / Guten Tag", ar: "ڨوتِن موغْڨِن / ڨوتِن تاك", en: "goo-ten mor-gen / tahk", mean: "Good morning / Good day", tip: "Hard G (ڨ); final 'g' in Tag sounds like 'k'." },
+          { id: "d1_3", de: "Danke schön / Bitte schön", ar: "دانكِه شون / بِتِّه شون", en: "dan-ke shöhn / bit-te shöhn", mean: "Thank you / Please (You're welcome)", tip: "ö = French 'eu'. Bitte = both 'please' and 'you're welcome'." },
+          { id: "d1_4", de: "Entschuldigung", ar: "إِنْتْشولْدِڨونغ", en: "ent-shool-di-goong", mean: "Excuse me / Sorry", tip: "Break it in 4 beats: ent-shool-di-goong." },
+          { id: "d1_5", de: "Ich verstehe nicht.", ar: "إِشْ فِغْشْتيهِه نِشْت", en: "ish feR-shtay-e nisht", mean: "I don't understand.", tip: "v = F! st = sht!" },
+          { id: "d1_6", de: "Sprechen Sie Englisch?", ar: "شْبْغِشِن زي إِنْڨْلِش؟", en: "shpre-shen zee eng-lish?", mean: "Do you speak English? (polite)", tip: "Sie (capital S) = polite 'you'." },
+          { id: "d1_7", de: "Bitte langsam sprechen.", ar: "بِتِّه لانْڨْزام شْبْغِشِن", en: "bit-te lang-zahm shpre-shen", mean: "Please speak slowly.", tip: "Essential travel survival sentence!" },
+          { id: "d1_8", de: "Ja / Nein / Vielleicht", ar: "يا / ناين / فيلايْشْت", en: "ya / nine / fee-laisht", mean: "Yes / No / Maybe", tip: "ei = eye, ie = ee." }
+        ],
+        quiz: [
+          { q: "How do you say 'I don't understand'?", dePrompt: "", options: ["Ich verstehe nicht.", "Ich spreche Deutsch.", "Entschuldigung.", "Guten Tag."], ans: 0, exp: "verstehen = to understand, nicht = not." },
+          { q: "How is German 'W' pronounced (like in 'Wasser')?", dePrompt: "Wasser", options: ["Like English W", "Like English V (ڤ)", "Like English F", "Silent"], ans: 1, exp: "German W always sounds like English V (ڤ)." },
+          { q: "Listen & pick the meaning:", dePrompt: "Bitte langsam sprechen.", options: ["Thank you very much", "Where is the bus?", "Please speak slowly", "My name is..."], ans: 2, exp: "langsam = slowly, sprechen = to speak." },
+          { q: "How do you pronounce 'ei' in 'Nein'?", dePrompt: "Nein", options: ["Like 'ee' (إي)", "Like 'eye' (آي)", "Like 'oy' (أوي)", "Like 'oo' (أو)"], ans: 1, exp: "Cheat code: say the second letter's English name: eI = eye!" },
+          { q: "Which word means BOTH 'please' and 'you're welcome'?", dePrompt: "", options: ["Danke", "Entschuldigung", "Bitte", "Tschüss"], ans: 2, exp: "Bitte is the Swiss-army knife of German politeness." }
+        ]
+      },
+      {
+        day: 2,
+        title: "Day 2: The 5 Power Verbs (Michel Thomas Hack)",
+        goal: "Master 5 modal verbs + any action at the end of the sentence to build 100+ sentences on Day 2!",
+        items: [
+          { id: "d2_1", de: "Ich will ... (gehen / essen)", ar: "إِشْ ڤِل ... (ڨيهِن / إِسِن)", en: "ish vil ... (gay-en / es-sen)", mean: "I want to ... (go / eat)", tip: "Put the 2nd verb in its base (-en) form at the VERY END." },
+          { id: "d2_2", de: "Ich möchte ... (kaufen / trinken)", ar: "إِشْ موشْتِه ... (كاوفِن / تْغِنكِن)", en: "ish mösh-te ... (kow-fen / tring-ken)", mean: "I would like to ... (buy / drink)", tip: "More polite than 'ich will' — use in cafés & shops." },
+          { id: "d2_3", de: "Ich kann ... (helfen / kommen)", ar: "إِشْ كان ... (هِلْفِن / كومِن)", en: "ish kan ... (hel-fen / ko-men)", mean: "I can ... (help / come)", tip: "Same pattern: Ich kann + [extra info] + [verb at end]." },
+          { id: "d2_4", de: "Ich muss ... (arbeiten / schlafen)", ar: "إِشْ موس ... (أغْبايتِن / شْلافِن)", en: "ish moos ... (ar-bai-ten / shlah-fen)", mean: "I must / have to ... (work / sleep)", tip: "Muss = must (very close to English!)." },
+          { id: "d2_5", de: "Ich brauche ... (Hilfe / Zeit)", ar: "إِشْ بْغاوخِه ... (هِلْفِه / تْسايت)", en: "ish bRow-khe ... (hil-fe / tsait)", mean: "I need ... (help / time)", tip: "ch after au = Arabic خ!" },
+          { id: "d2_6", de: "Ich habe ... / Ich bin ...", ar: "إِشْ هابِه / إِشْ بِـن", en: "ish hah-be / ish bin", mean: "I have ... / I am ...", tip: "The 2 most common verbs in the German language." },
+          { id: "d2_7", de: "Ich will Deutsch lernen.", ar: "إِشْ ڤِل دويْتْش لِغْنِن", en: "ish vil doytsh leR-nen", mean: "I want to learn German.", tip: "Notice 'lernen' goes to the end!" },
+          { id: "d2_8", de: "Kann ich hier sitzen?", ar: "كان إِشْ هيا زِتْسِن؟", en: "kan ish hee-a zit-sen?", mean: "Can I sit here?", tip: "Flip 'Ich kann' → 'Kann ich' to make any yes/no question!" }
+        ],
+        quiz: [
+          { q: "Where does the second verb go in 'Ich will Deutsch ___'?", dePrompt: "Ich will Deutsch lernen.", options: ["Right after 'Ich'", "At the very end of the sentence", "Before 'will'", "It is deleted"], ans: 1, exp: "German kicks the second verb (-en) to the end: Ich will Deutsch lernen." },
+          { q: "Which is the POLITE way to say 'I would like' in a café?", dePrompt: "", options: ["Ich muss", "Ich will", "Ich möchte", "Ich bin"], ans: 2, exp: "Ich möchte = I would like (polite)." },
+          { q: "Listen & choose the meaning:", dePrompt: "Ich brauche Hilfe.", options: ["I need time", "I need help", "I can help", "I have help"], ans: 1, exp: "brauche = need, Hilfe = help." },
+          { q: "How do you turn 'Ich kann hier sitzen' into a question?", dePrompt: "", options: ["Hier kann ich sitzen?", "Kann ich hier sitzen?", "Ich sitzen kann hier?", "Du kann hier sitzen?"], ans: 1, exp: "Swap verb + subject: Kann ich hier sitzen?" },
+          { q: "Translate: 'I have to work.'", dePrompt: "", options: ["Ich kann arbeiten.", "Ich will arbeiten.", "Ich muss arbeiten.", "Ich habe arbeiten."], ans: 2, exp: "muss = must / have to." }
+        ]
+      },
+      {
+        day: 3,
+        title: "Day 3: Question Weapons & Navigation",
+        goal: "Ask for anything anywhere: places, prices, transport, and directions.",
+        items: [
+          { id: "d3_1", de: "Wo ist ...? (der Bahnhof / die Toilette)", ar: "ڤو إِسْت ...؟ (ديا بانهوف / دي توالِتِه)", en: "vo ist ...? (bahn-hohf / to-a-le-te)", mean: "Where is ...? (the train station / toilet)", tip: "Wo = Where (W sounds like V!)." },
+          { id: "d3_2", de: "Wie viel kostet das?", ar: "ڤي فيل كوسْتِت داس؟", en: "vee feel kos-tet das?", mean: "How much does that cost?", tip: "Use this in every shop and market." },
+          { id: "d3_3", de: "Was ist das?", ar: "ڤاس إِسْت داس؟", en: "vas ist das?", mean: "What is that?", tip: "Great for pointing at objects and learning new words!" },
+          { id: "d3_4", de: "Wann fährt der Bus / Zug?", ar: "ڤان فيغْت ديا بوس / تْسوك؟", en: "van feRt dea boos / tsook?", mean: "When does the bus / train leave?", tip: "Zug (تْسوك) = train." },
+          { id: "d3_5", de: "Warum? / Wer? / Wie?", ar: "ڤاغوم؟ / ڤيا؟ / ڤي؟", en: "va-Room? / vea? / vee?", mean: "Why? / Who? / How?", tip: "Notice every German question word starts with W!" },
+          { id: "d3_6", de: "Links / Rechts / Geradeaus", ar: "لِنكْس / غِشْتْس / ڨِغادِه-أوس", en: "links / Reshts / ge-Rah-de-ows", mean: "Left / Right / Straight ahead", tip: "Memory hack: 'Rechts' sounds like 'Right'." },
+          { id: "d3_7", de: "Hier / Dort / In der Nähe", ar: "هيا / دوغْت / إِن ديا نيهِه", en: "hee-a / doRt / in dea nay-e", mean: "Here / There / Nearby", tip: "Essential for understanding directions." },
+          { id: "d3_8", de: "Ich suche das Hotel.", ar: "إِشْ زوخِه داس هوتِل", en: "ish zoo-khe das ho-tel", mean: "I am looking for the hotel.", tip: "s before vowel = Z! ch after u = خ!" }
+        ],
+        quiz: [
+          { q: "How do you ask 'How much does that cost?'", dePrompt: "", options: ["Wo ist das?", "Wie viel kostet das?", "Was ist das?", "Wann kostet das?"], ans: 1, exp: "Wie viel = how much, kostet = costs." },
+          { q: "Listen & pick the direction:", dePrompt: "Geradeaus", options: ["Left", "Right", "Straight ahead", "Behind"], ans: 2, exp: "Geradeaus = straight ahead." },
+          { q: "What does 'Wo' mean?", dePrompt: "Wo ist der Bahnhof?", options: ["Who", "Where", "When", "Why"], ans: 1, exp: "Careful! Wo = Where, Wer = Who (opposite of English spelling!)." },
+          { q: "How do you pronounce 'Zug' (train)?", dePrompt: "Zug", options: ["zoog", "tsook", "joog", "soog"], ans: 1, exp: "Z = TS, and final g sharpens to k: tsook." },
+          { q: "Translate: 'I am looking for the hotel.'", dePrompt: "", options: ["Ich bin das Hotel.", "Ich suche das Hotel.", "Ich habe das Hotel.", "Wo suche Hotel?"], ans: 1, exp: "suchen = to look for / search." }
+        ]
+      },
+      {
+        day: 4,
+        title: "Day 4: Café, Food & Shopping",
+        goal: "Order food, ask for the bill, pay by card/cash, and handle numbers 1–20 + 100.",
+        items: [
+          { id: "d4_1", de: "Ich möchte einen Kaffee, bitte.", ar: "إِشْ موشْتِه آينِن كافِه، بِتِّه", en: "ish mösh-te ai-nen KA-fe, bit-te", mean: "I would like a coffee, please.", tip: "Careful: Kaffee (drink) = KA-fe; Café (place) = ka-FAY." },
+          { id: "d4_2", de: "Die Rechnung, bitte. / Zahlen, bitte.", ar: "دي غِشْنونغ، بِتِّه / تْسالِن، بِتِّه", en: "dee Resh-noong / tsah-len, bit-te", mean: "The bill, please. / To pay, please.", tip: "'Zahlen, bitte' is super natural in Germany." },
+          { id: "d4_3", de: "Kann ich mit Karte zahlen?", ar: "كان إِشْ مِت كاغْتِه تْسالِن؟", en: "kan ish mit kaR-te tsah-len?", mean: "Can I pay by card?", tip: "Or: 'Nur bar?' = Cash only? (Very common in Germany!)" },
+          { id: "d4_4", de: "Ohne Zucker / Ohne Fleisch", ar: "أونِه تْسوكا / أونِه فْلايش", en: "oh-ne tsoo-ka / oh-ne flaish", mean: "Without sugar / Without meat", tip: "Ohne = without. Mit = with." },
+          { id: "d4_5", de: "Zum Mitnehmen oder hier essen?", ar: "تْسوم مِتْنيمِن أودا هيا إِسِن؟", en: "tsoom mit-nay-men oh-da hee-a es-sen?", mean: "To take away or eat here?", tip: "Every bakery & café cashier asks you this!" },
+          { id: "d4_6", de: "eins, zwei, drei, vier, fünf", ar: "آينْس، تْسْڤاي، دْغاي، فيا، فونْف", en: "eyens, tsvai, dRai, fee-a, fünf", mean: "1, 2, 3, 4, 5", tip: "ü in fünf = French 'u'." },
+          { id: "d4_7", de: "sechs, sieben, acht, neun, zehn", ar: "زِكْس، زيبِن، أَخْت، نوين، تْسين", en: "zeks, zee-ben, akht, noyn, tsayn", mean: "6, 7, 8, 9, 10", tip: "acht has Arabic خ!" },
+          { id: "d4_8", de: "zwanzig, fünfzig, hundert", ar: "تْسْڤانْتْسِش، فونْفْتْسِش، هوندَغْت", en: "tsvan-tsish, fünf-tsish, hoon-deRt", mean: "20, 50, 100", tip: "Ending -ig sounds like soft 'ish'!" }
+        ],
+        quiz: [
+          { q: "The cashier says 'Zum Mitnehmen?' What are they asking?", dePrompt: "Zum Mitnehmen?", options: ["Cash or card?", "To take away?", "With sugar?", "How many?"], ans: 1, exp: "Zum Mitnehmen = to take with you (takeaway)." },
+          { q: "How do you ask 'Can I pay by card?'", dePrompt: "", options: ["Kann ich mit Karte zahlen?", "Ich möchte Karte.", "Wo ist die Karte?", "Ohne Karte, bitte."], ans: 0, exp: "mit Karte = by card, zahlen = to pay." },
+          { q: "Listen & pick the number:", dePrompt: "acht", options: ["6", "7", "8", "9"], ans: 2, exp: "acht (أَخْت) = 8." },
+          { q: "What does 'Ohne Fleisch' mean?", dePrompt: "Ohne Fleisch", options: ["With meat", "Without meat", "Without water", "Very hot"], ans: 1, exp: "ohne = without, Fleisch = meat." },
+          { q: "What is 'Die Rechnung, bitte'?", dePrompt: "", options: ["The menu, please", "The water, please", "The bill, please", "The table, please"], ans: 2, exp: "Rechnung = bill / invoice." }
+        ]
+      },
+      {
+        day: 5,
+        title: "Day 5: Time, Hotel & Real-Life Problems",
+        goal: "Talk about today/tomorrow, book a room, and handle delays or emergencies calmly.",
+        items: [
+          { id: "d5_1", de: "Heute / Morgen / Gestern", ar: "هويتِه / موغْڨِن / ڨِسْتَغْن", en: "hoy-te / moR-gen / ges-teRn", mean: "Today / Tomorrow / Yesterday", tip: "Morgen = tomorrow (and morning)." },
+          { id: "d5_2", de: "Wie spät ist es?", ar: "ڤي شْپيت إِسْت إِس؟", en: "vee shpayt ist es?", mean: "What time is it? (lit. How late is it?)", tip: "sp = shp! ä = French 'è'." },
+          { id: "d5_3", de: "Ich habe eine Reservierung.", ar: "إِشْ هابِه آينِه غيزِغْڤيغونغ", en: "ish hah-be ai-ne Re-zeR-vee-Roong", mean: "I have a reservation.", tip: "French/Latin loanword: V keeps its V sound." },
+          { id: "d5_4", de: "Gibt es hier WLAN?", ar: "ڨيپْت إِس هيا ڤي-لان؟", en: "geept es hee-a vay-lahn?", mean: "Is there Wi-Fi here?", tip: "In Germany, Wi-Fi is called WLAN (Vay-lahn)!" },
+          { id: "d5_5", de: "Mein Handy hat keinen Akku.", ar: "ماين هِنْدي هات كاينِن أكو", en: "mine hen-dee hat kai-nen a-koo", mean: "My phone has no battery.", tip: "Handy = mobile phone in German! Akku = battery." },
+          { id: "d5_6", de: "Ich habe ein Problem.", ar: "إِشْ هابِه آين پْغوبليم", en: "ish hah-be ain pRo-blaym", mean: "I have a problem.", tip: "Simple, clear, understood everywhere." },
+          { id: "d5_7", de: "Ich brauche einen Arzt.", ar: "إِشْ بْغاوخِه آينِن أغْتْسْت", en: "ish bRow-khe ai-nen aR-tst", mean: "I need a doctor.", tip: "Emergency phrase worth memorizing early." },
+          { id: "d5_8", de: "Kein Problem! / Alles gut.", ar: "كاين پْغوبليم! / أَلِس ڨوت", en: "kain pRo-blaym! / a-les goot", mean: "No problem! / All good.", tip: "Use 'Alles gut' daily — Germans love it." }
+        ],
+        quiz: [
+          { q: "What do Germans call Wi-Fi?", dePrompt: "Gibt es hier WLAN?", options: ["Handy", "WLAN", "Akku", "Rechnung"], ans: 1, exp: "WLAN (pronounced Vay-lahn) is German for Wi-Fi." },
+          { q: "What does 'Handy' mean in German?", dePrompt: "Mein Handy", options: ["Helpful", "Hand", "Mobile phone", "Charger"], ans: 2, exp: "False friend! Handy = mobile phone." },
+          { q: "Listen & choose the meaning:", dePrompt: "Wie spät ist es?", options: ["How much is it?", "What time is it?", "Where is it?", "How old are you?"], ans: 1, exp: "Literally 'How late is it?' = What time is it?" },
+          { q: "Which word means 'Today'?", dePrompt: "", options: ["Gestern", "Morgen", "Heute", "Jetzt"], ans: 2, exp: "Heute = today, Morgen = tomorrow, Gestern = yesterday." },
+          { q: "How do you say 'I need a doctor'?", dePrompt: "", options: ["Ich bin ein Arzt.", "Ich brauche einen Arzt.", "Wo Arzt?", "Ich will Arzt."], ans: 1, exp: "Ich brauche einen Arzt." }
+        ]
+      },
+      {
+        day: 6,
+        title: "Day 6: Sentence Glue (Speak & Read Like a Human)",
+        goal: "Connect ideas with 'and, but, because, or, also' — this is the secret to reading books and speaking smoothly.",
+        items: [
+          { id: "d6_1", de: "und / aber / oder", ar: "أونْت / أبا / أودا", en: "oont / ah-ba / oh-da", mean: "and / but / or", tip: "Final 'd' sharpens to 't' (und = oont). These 3 never change word order." },
+          { id: "d6_2", de: "auch / sehr / immer", ar: "أوخ / زيا / إِما", en: "owkh / zay-a / im-ma", mean: "also / very / always", tip: "Ich auch = Me too!" },
+          { id: "d6_3", de: "nicht / kein", ar: "نِشْت / كاين", en: "nisht / kain", mean: "not / no (none)", tip: "nicht negates verbs/adjectives; kein negates nouns (kein Wasser)." },
+          { id: "d6_4", de: "Ich lerne Deutsch, weil ich reisen will.", ar: "إِشْ لِغْنِه دويْتْش، ڤايل إِشْ غايزِن ڤِل", en: "ish leR-ne doytsh, vail ish Rai-zen vil", mean: "I'm learning German because I want to travel.", tip: "Book-reading rule: 'weil' (because) kicks the verb to the end!" },
+          { id: "d6_5", de: "Zuerst ..., dann ...", ar: "تْسوأيغْسْت ...، دان ...", en: "tsoo-ayRst ..., dan ...", mean: "First ..., then ...", tip: "Instant storytelling glue." },
+          { id: "d6_6", de: "Das ist gut, aber zu teuer.", ar: "داس إِسْت ڨوت، أبا تْسو تويا", en: "das ist goot, ah-ba tsoo toy-a", mean: "That's good, but too expensive.", tip: "teuer = expensive, billig/günstig = cheap." },
+          { id: "d6_7", de: "Ich habe keine Zeit.", ar: "إِشْ هابِه كاينِه تْسايت", en: "ish hah-be kai-ne tsait", mean: "I have no time.", tip: "Notice 'keine' before a noun (Zeit)." },
+          { id: "d6_8", de: "Ich weiß nicht.", ar: "إِشْ ڤايس نِشْت", en: "ish vais nisht", mean: "I don't know.", tip: "One of the top 10 spoken phrases in German." }
+        ],
+        quiz: [
+          { q: "Which connector means 'but'?", dePrompt: "", options: ["und", "oder", "aber", "auch"], ans: 2, exp: "aber = but, und = and, oder = or." },
+          { q: "Listen & pick the meaning:", dePrompt: "Ich weiß nicht.", options: ["I don't understand", "I don't know", "I have no time", "I don't want"], ans: 1, exp: "wissen → ich weiß = I know. Ich weiß nicht = I don't know." },
+          { q: "How do you say 'Me too'?", dePrompt: "", options: ["Ich auch", "Ich aber", "Ich nicht", "Ich oder"], ans: 0, exp: "auch = also / too." },
+          { q: "Which negative word goes before a noun like 'Zeit' (time)?", dePrompt: "Ich habe keine Zeit.", options: ["nicht", "kein / keine", "nein", "ohne"], ans: 1, exp: "Use kein/keine before nouns (keine Zeit = no time)." },
+          { q: "What does 'zu teuer' mean?", dePrompt: "Das ist zu teuer.", options: ["Very cheap", "Too expensive", "Too late", "Very good"], ans: 1, exp: "zu = too, teuer = expensive." }
+        ]
+      },
+      {
+        day: 7,
+        title: "Day 7: First Mini-Story (Reading + Boss Review)",
+        goal: "Read and listen to your first real German story! Tap each line to hear it, then tap 'Show English' only if needed.",
+        isStory: true,
+        story: [
+          { id: "s1", de: "Hallo! Ich heiße Karim und ich bin heute in Berlin.", ar: "هالو! إِشْ هايسِه كاغيم أونْت إِشْ بِـن هويتِه إِن بِغْلين.", en: "Hello! My name is Karim and I am in Berlin today." },
+          { id: "s2", de: "Ich lerne Deutsch, weil ich reisen und Bücher lesen will.", ar: "إِشْ لِغْنِه دويْتْش، ڤايل إِشْ غايزِن أونْت بوشا (FR u) ليزِن ڤِل.", en: "I am learning German because I want to travel and read books." },
+          { id: "s3", de: "Zuerst suche ich ein Café, weil ich müde bin.", ar: "تْسوأيغْسْت زوخِه إِشْ آين كافيه، ڤايل إِشْ مودِه (FR u) بِـن.", en: "First I look for a café because I am tired." },
+          { id: "s4", de: "Ich frage eine Frau: Entschuldigung, wo ist ein Café?", ar: "إِشْ فْغاڨِه آينِه فْغاو: إِنْتْشولْدِڨونغ، ڤو إِسْت آين كافيه؟", en: "I ask a woman: Excuse me, where is a café?" },
+          { id: "s5", de: "Sie sagt: Geradeaus und dann links, in der Nähe vom Bahnhof.", ar: "زي زاكْت: ڨِغادِه-أوس أونْت دان لِنكْس، إِن ديا نيهِه فوم بانهوف.", en: "She says: Straight ahead and then left, near the train station." },
+          { id: "s6", de: "Im Café sage ich: Ich möchte einen Kaffee ohne Zucker, bitte.", ar: "إِم كافيه زاڨِه إِشْ: إِشْ موشْتِه آينِن كافِه أونِه تْسوكا، بِتِّه.", en: "In the café I say: I would like a coffee without sugar, please." },
+          { id: "s7", de: "Wie viel kostet das? Drei Euro! Kann ich mit Karte zahlen?", ar: "ڤي فيل كوسْتِت داس؟ دْغاي أويغو! كان إِشْ مِت كاغْتِه تْسالِن؟", en: "How much does that cost? Three Euros! Can I pay by card?" },
+          { id: "s8", de: "Kein Problem! Danke schön und alles gut!", ar: "كاين پْغوبليم! دانكِه شون أونْت أَلِس ڨوت!", en: "No problem! Thank you very much and all good!" }
+        ],
+        items: [],
+        quiz: [
+          { q: "In the story, why is Karim looking for a café?", dePrompt: "Zuerst suche ich ein Café, weil ich müde bin.", options: ["He has a reservation", "He is tired (müde)", "He needs Wi-Fi", "He has no time"], ans: 1, exp: "weil ich müde bin = because I am tired." },
+          { q: "Where is the café located?", dePrompt: "Geradeaus und dann links, in der Nähe vom Bahnhof.", options: ["Right, near the hotel", "Straight ahead then left, near the train station", "Behind the school", "Inside the bus"], ans: 1, exp: "Geradeaus = straight, links = left, Bahnhof = train station." },
+          { q: "What did Karim order?", dePrompt: "Ich möchte einen Kaffee ohne Zucker, bitte.", options: ["Tea with sugar", "Water without ice", "Coffee without sugar", "Bread and coffee"], ans: 2, exp: "einen Kaffee ohne Zucker = a coffee without sugar." },
+          { q: "How much did the coffee cost?", dePrompt: "Drei Euro!", options: ["2 Euros", "3 Euros", "4 Euros", "10 Euros"], ans: 1, exp: "Drei = 3." },
+          { q: "Week 1 Boss Check: Translate 'I want to read books.'", dePrompt: "Ich will Bücher lesen.", options: ["Ich will Bücher lesen.", "Ich lesen will Bücher.", "Ich habe Bücher lesen.", "Wo sind Bücher?"], ans: 0, exp: "Power verb (will) + object (Bücher) + second verb at the end (lesen)!" }
+        ]
+      }
+    ];
+
+    // State
+    let state = {
+      mode: "lessons",
+      day: 1,
+      rate: 1.0,
+      mastered: {},
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizFinished: false,
+      quizHistory: []
+    };
+
+    try {
+      const saved = localStorage.getItem("german_week1_mastered");
+      if (saved) state.mastered = JSON.parse(saved);
+    } catch (e) {}
+
+    function saveMastered() {
+      try {
+        localStorage.setItem("german_week1_mastered", JSON.stringify(state.mastered));
+      } catch (e) {}
+    }
+
+    // Speech Synthesis (German)
+    let deVoice = null;
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("voiceBanner").classList.add("show");
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      const deVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+      deVoice =
+        deVoices.find(v => /google.*deutsch|anna|helena|petra|markus|katja|conrad/i.test(v.name)) ||
+        deVoices.find(v => v.lang.toLowerCase() === "de-de") ||
+        deVoices[0] || null;
+      const banner = document.getElementById("voiceBanner");
+      if (voices.length > 0 && !deVoice) {
+        banner.classList.add("show");
+      } else if (deVoice) {
+        banner.classList.remove("show");
+      }
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    } else {
+      document.getElementById("voiceBanner").classList.add("show");
+    }
+
+    function speakGerman(text, targetEl) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Speech not supported in this browser");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "de-DE";
+        if (deVoice) utter.voice = deVoice;
+        utter.rate = state.rate;
+        if (targetEl) {
+          document.querySelectorAll(".speaking").forEach(el => el.classList.remove("speaking"));
+          targetEl.classList.add("speaking");
+          utter.onend = () => targetEl.classList.remove("speaking");
+          utter.onerror = () => targetEl.classList.remove("speaking");
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast("Could not play audio on this device");
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("Copied! Paste it into WhatsApp ✅");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied! Paste it into WhatsApp ✅");
+      } catch (e) {
+        showToast("Copy failed — select manually");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function updateProgress() {
+      const allIds = [];
+      DAYS.forEach(d => {
+        d.items.forEach(i => allIds.push(i.id));
+        if (d.story) d.story.forEach(s => allIds.push(s.id));
+      });
+      const doneCount = allIds.filter(id => state.mastered[id]).length;
+      const pct = allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0;
+      document.getElementById("progressLabel").textContent = `Memorized: ${doneCount} / ${allIds.length} items`;
+      document.getElementById("ringPct").textContent = `${pct}%`;
+      const circ = 119.38;
+      document.getElementById("ringFg").style.strokeDashoffset = (circ - (circ * pct) / 100).toFixed(2);
+    }
+
+    function renderDayStrip() {
+      const strip = document.getElementById("dayStrip");
+      if (state.mode === "sounds") {
+        strip.style.display = "none";
+        return;
+      }
+      strip.style.display = "flex";
+      strip.innerHTML = DAYS.map(d =>
+        `<button type="button" class="day-pill ${state.day === d.day ? "active" : ""}" data-day="${d.day}">Day ${d.day}</button>`
+      ).join("");
+    }
+
+    function renderLessons() {
+      const dayObj = DAYS.find(d => d.day === state.day);
+      const container = document.getElementById("content");
+
+      let html = `
+        <div class="day-banner">
+          <h2>${dayObj.title}</h2>
+          <p>${dayObj.goal}</p>
+          <div class="day-actions">
+            <button type="button" class="btn-sm primary" id="playAllBtn">▶ Play All Day ${dayObj.day}</button>
+            <button type="button" class="btn-sm" id="goQuizBtn">📝 Take Day ${dayObj.day} Quiz</button>
+          </div>
+        </div>
+      `;
+
+      if (dayObj.isStory) {
+        html += `<div class="card-list">` + dayObj.story.map((line, idx) => {
+          const isDone = !!state.mastered[line.id];
+          return `
+            <div class="story-line ${isDone ? "mastered" : ""}" data-id="${line.id}">
+              <div class="card-top">
+                <div>
+                  <p class="german-text">${idx + 1}. ${line.de}</p>
+                  <div class="phonetic-row">
+                    <span class="chip chip-ar">${line.ar}</span>
+                  </div>
+                </div>
+                <div class="card-btns">
+                  <button type="button" class="circle-btn speak" data-speak="${escapeAttr(line.de)}" aria-label="Pronounce">🔊</button>
+                  <button type="button" class="circle-btn ${isDone ? "done" : ""}" data-toggle="${line.id}" aria-label="Mark memorized">${isDone ? "✓" : "○"}</button>
+                </div>
+              </div>
+              <div style="margin-top:9px;">
+                <button type="button" class="btn-sm" data-reveal="story_${idx}">👁️ Show / Hide English</button>
+              </div>
+              <div class="story-en" id="story_${idx}">${line.en}</div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      } else {
+        html += `<div class="card-list">` + dayObj.items.map(item => {
+          const isDone = !!state.mastered[item.id];
+          return `
+            <div class="phrase-card ${isDone ? "mastered" : ""}" data-id="${item.id}">
+              <div class="card-top">
+                <div>
+                  <p class="german-text">${item.de}</p>
+                  <p class="meaning-text">${item.mean}</p>
+                </div>
+                <div class="card-btns">
+                  <button type="button" class="circle-btn speak" data-speak="${escapeAttr(item.de)}" aria-label="Pronounce">🔊</button>
+                  <button type="button" class="circle-btn ${isDone ? "done" : ""}" data-toggle="${item.id}" aria-label="Mark memorized">${isDone ? "✓" : "○"}</button>
+                </div>
+              </div>
+              <div class="phonetic-row">
+                <span class="chip chip-ar">عربي: ${item.ar}</span>
+                <span class="chip chip-en">EN: ${item.en}</span>
+              </div>
+              <p class="tip-text">💡 ${item.tip}</p>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      container.innerHTML = html;
+
+      const playAllBtn = document.getElementById("playAllBtn");
+      if (playAllBtn) {
+        playAllBtn.addEventListener("click", () => {
+          const lines = dayObj.isStory ? dayObj.story.map(s => s.de) : dayObj.items.map(i => i.de);
+          speakGerman(lines.join(". "), null);
+          showToast(`Playing Day ${dayObj.day} audio...`);
+        });
+      }
+      const goQuizBtn = document.getElementById("goQuizBtn");
+      if (goQuizBtn) {
+        goQuizBtn.addEventListener("click", () => {
+          state.mode = "quiz";
+          resetQuizState();
+          render();
+        });
+      }
+    }
+
+    function renderSounds() {
+      const container = document.getElementById("content");
+      let html = `
+        <div class="day-banner">
+          <h2>🗣️ Trilingual Sound Hacks</h2>
+          <p>Every variation is separated with visual rules and <strong>3 top-used words</strong>. Tap any word tile to hear it.</p>
+          <div class="key-strip">
+            <span class="key-tile"><span class="k-sym">R</span> French R (rouge)</span>
+            <span class="key-tile"><span class="k-sym">ڨ</span> Hard G (go)</span>
+            <span class="key-tile"><span class="k-sym">ڤ</span> V</span>
+            <span class="key-tile"><span class="k-sym">پ</span> P</span>
+            <span class="key-tile"><span class="k-sym">ü</span> FR u (tu)</span>
+            <span class="key-tile"><span class="k-sym">ö</span> FR eu (peu)</span>
+          </div>
+        </div>
+        <div class="card-list">
+      `;
+      html += SOUNDS.map(group => `
+        <div class="sound-card" style="--theme-color:${group.color};--theme-soft:${group.soft};--theme-border:${group.border};">
+          <div class="sound-header">
+            <div class="sound-square">${group.tile}</div>
+            <div class="sound-title-wrap">
+              <h3 class="sound-title">${group.group}</h3>
+              <span class="sound-tag">${group.badge}</span>
+            </div>
+          </div>
+          ${group.variations.map((v, idx) => `
+            <div class="variation-box">
+              <div class="var-top">
+                <span class="num-circle">${idx + 1}</span>
+                <p class="var-title">${v.title}</p>
+              </div>
+              <div class="var-formula">${v.formula}</div>
+              <ul class="var-bullets">
+                ${v.bullets.map(b => `<li>${b}</li>`).join("")}
+              </ul>
+              <div class="example-grid">
+                ${v.examples.map(ex => `
+                  <button type="button" class="word-tile" data-speak="${escapeAttr(ex.de)}">
+                    <span class="tile-play">🔊</span>
+                    <span class="tile-body">
+                      <span class="tile-de">${ex.de}</span>
+                      <span class="tile-cue">${ex.cue}</span>
+                      <span class="tile-mean">${ex.mean}</span>
+                    </span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("") + `</div>`;
+      container.innerHTML = html;
+    }
+
+    function resetQuizState() {
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      state.quizFinished = false;
+      state.quizHistory = [];
+    }
+
+    function renderQuiz() {
+      const dayObj = DAYS.find(d => d.day === state.day);
+      const container = document.getElementById("content");
+      const total = dayObj.quiz.length;
+
+      if (state.quizFinished) {
+        const pct = Math.round((state.quizScore / total) * 100);
+        const emoji = pct >= 80 ? "🏆" : pct >= 60 ? "👍" : "💪";
+        const shareMsg = `🇩🇪 German Week 1 — Day ${dayObj.day} Nightly Quiz\nScore: ${state.quizScore}/${total} (${pct}%) ${emoji}`;
+        container.innerHTML = `
+          <div class="quiz-card" style="text-align:center;">
+            <div style="font-size:2.6rem;">${emoji}</div>
+            <h2 style="margin:6px 0;">Day ${dayObj.day} Quiz Complete!</h2>
+            <p style="font-size:1.15rem;font-weight:900;margin:4px 0;">Score: ${state.quizScore} / ${total} (${pct}%)</p>
+            <p style="color:var(--muted);font-size:0.88rem;margin:6px 0 14px;">
+              ${pct >= 80 ? "Ready for the next lesson! Send your score to the WhatsApp group." : "Review the cards once more and retry — you've got this!"}
+            </p>
+            <button type="button" class="big-btn whatsapp" id="copyScoreBtn">📲 Copy Score for WhatsApp Group</button>
+            <button type="button" class="big-btn secondary" id="retryQuizBtn">🔄 Retry Day ${dayObj.day} Quiz</button>
+          </div>
+        `;
+        document.getElementById("copyScoreBtn").addEventListener("click", () => copyText(shareMsg));
+        document.getElementById("retryQuizBtn").addEventListener("click", () => {
+          resetQuizState();
+          renderQuiz();
+        });
+        return;
+      }
+
+      const q = dayObj.quiz[state.quizIndex];
+      const letters = ["A", "B", "C", "D"];
+      const dotsHtml = dayObj.quiz.map((_, i) => {
+        let cls = "q-dot";
+        if (state.quizHistory[i] === true) cls += " ok";
+        else if (state.quizHistory[i] === false) cls += " no";
+        else if (i === state.quizIndex) cls += " current";
+        return `<span class="${cls}"></span>`;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="quiz-card">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted);font-weight:800;">
+            <span>Day ${dayObj.day} Nightly Quiz</span>
+            <span>Question ${state.quizIndex + 1} / ${total}</span>
+          </div>
+          <div class="quiz-dots">${dotsHtml}</div>
+          <p class="quiz-q">${q.q}</p>
+          ${q.dePrompt ? `<button type="button" class="btn-sm primary" style="margin-bottom:12px;" data-speak="${escapeAttr(q.dePrompt)}">🔊 Tap to Hear German Audio</button>` : ""}
+          <div class="quiz-options">
+            ${q.options.map((opt, idx) => `
+              <button type="button" class="opt-btn" data-opt="${idx}">
+                <span class="opt-letter">${letters[idx]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+          <button type="button" class="big-btn" id="nextQBtn" style="display:none;">
+            ${state.quizIndex + 1 < total ? "Next Question →" : "See Final Score 🏆"}
+          </button>
+        </div>
+      `;
+
+      document.getElementById("nextQBtn").addEventListener("click", () => {
+        if (state.quizIndex + 1 < total) {
+          state.quizIndex++;
+          state.quizAnswered = false;
+        } else {
+          state.quizFinished = true;
+        }
+        renderQuiz();
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function render() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+      renderDayStrip();
+      updateProgress();
+      if (state.mode === "lessons") renderLessons();
+      else if (state.mode === "sounds") renderSounds();
+      else renderQuiz();
+    }
+
+    // Global Event Listeners
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        if (state.mode === "quiz") resetQuizState();
+        render();
+      });
+    });
+
+    document.getElementById("dayStrip").addEventListener("click", (e) => {
+      const btn = e.target.closest(".day-pill");
+      if (!btn) return;
+      state.day = Number(btn.dataset.day);
+      if (state.mode === "quiz") resetQuizState();
+      render();
+    });
+
+    document.getElementById("speedSlow").addEventListener("click", () => {
+      state.rate = 0.7;
+      document.getElementById("speedSlow").classList.add("active");
+      document.getElementById("speedNormal").classList.remove("active");
+      showToast("Slow speed (0.7x) enabled 🐢");
+    });
+
+    document.getElementById("speedNormal").addEventListener("click", () => {
+      state.rate = 1.0;
+      document.getElementById("speedNormal").classList.add("active");
+      document.getElementById("speedSlow").classList.remove("active");
+      showToast("Normal speed (1.0x) enabled ⚡");
+    });
+
+    document.getElementById("content").addEventListener("click", (e) => {
+      const speakBtn = e.target.closest("[data-speak]");
+      if (speakBtn) {
+        const target = speakBtn.classList.contains("word-tile")
+          ? speakBtn
+          : speakBtn.closest(".phrase-card, .story-line");
+        speakGerman(speakBtn.dataset.speak, target);
+        return;
+      }
+
+      const toggleBtn = e.target.closest("[data-toggle]");
+      if (toggleBtn) {
+        const id = toggleBtn.dataset.toggle;
+        state.mastered[id] = !state.mastered[id];
+        saveMastered();
+        render();
+        return;
+      }
+
+      const revBtn = e.target.closest("[data-reveal]");
+      if (revBtn) {
+        const target = document.getElementById(revBtn.dataset.reveal);
+        if (target) target.classList.toggle("show");
+        return;
+      }
+
+      const optBtn = e.target.closest("[data-opt]");
+      if (optBtn && !state.quizAnswered) {
+        state.quizAnswered = true;
+        const chosen = Number(optBtn.dataset.opt);
+        const dayObj = DAYS.find(d => d.day === state.day);
+        const q = dayObj.quiz[state.quizIndex];
+        const allOpts = document.querySelectorAll("[data-opt]");
+        allOpts.forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === q.ans) b.classList.add("correct");
+        });
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === q.ans) {
+          state.quizScore++;
+          state.quizHistory[state.quizIndex] = true;
+          fb.className = "quiz-feedback show good";
+          fb.textContent = "✅ Correct! " + q.exp;
+        } else {
+          state.quizHistory[state.quizIndex] = false;
+          optBtn.classList.add("wrong");
+          fb.className = "quiz-feedback show bad";
+          fb.textContent = "❌ Not quite. " + q.exp;
+        }
+        const dots = document.querySelectorAll(".q-dot");
+        if (dots[state.quizIndex]) {
+          dots[state.quizIndex].className = "q-dot " + (chosen === q.ans ? "ok" : "no");
+        }
+        document.getElementById("nextQBtn").style.display = "block";
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
