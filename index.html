@@ -307,6 +307,30 @@
     .phrase-mean { font-size: 0.92rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
     .phrase-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .voice-banner {
+      display: none;
+      background: #fef3c7; border: 2px solid #f59e0b; color: #78350f;
+      border-radius: 16px; padding: 10px 14px; margin-bottom: 12px;
+      font-size: 0.82rem; font-weight: 700; line-height: 1.4;
+    }
+    .voice-banner.show { display: block; }
+    .voice-picker-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 8px 12px; margin-bottom: 12px; font-size: 0.8rem; font-weight: 800; color: var(--muted);
+    }
+    .voice-select {
+      flex: 1; min-width: 140px; padding: 6px 10px; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; font-weight: 700; font-size: 0.8rem; color: var(--ink); background: #f8fafc;
+    }
+    .speaking {
+      animation: speakPulse 0.9s ease-in-out infinite !important;
+      background: #2a9d8f !important; color: #fff !important;
+    }
+    @keyframes speakPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(42,157,143,0.55); }
+      50% { transform: scale(1.07); box-shadow: 0 0 0 10px rgba(42,157,143,0); }
+    }
     .speak-btn {
       width: 44px; height: 44px; border-radius: 50%; border: 0;
       background: var(--accent); color: #fff; font-size: 1.15rem; cursor: pointer;
@@ -485,6 +509,10 @@
         </div>
       </div>
     </header>
+
+    <div class="voice-banner" id="voiceBanner">
+      🔊 <strong>Need a clearer German voice?</strong> Open this GitHub Pages link in <strong>Chrome or Safari</strong> (not WhatsApp/HTML Viewer) and install <strong>German (Deutsch)</strong> in your phone's Text-to-Speech settings.
+    </div>
 
     <main id="content">
       <div style="background:#fffbeb;border:2px solid #f59e0b;color:#78350f;border-radius:16px;padding:16px;font-size:0.9rem;">
@@ -1588,26 +1616,109 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getGermanVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("de")) || null;
+    // Upgraded Mobile-First German Voice Engine (Week 1 priority picker + iOS/Android fixes)
+    let deVoice = null;
+    let allDeVoices = [];
+    let selectedVoiceURI = null;
+    try { selectedVoiceURI = localStorage.getItem("deutsch_hub_voice_uri"); } catch (e) {}
+
+    function scoreGermanVoice(v) {
+      const n = (v.name || "").toLowerCase();
+      const l = (v.lang || "").toLowerCase();
+      let s = 0;
+      if (l === "de-de") s += 50;
+      else if (l.startsWith("de")) s += 30;
+      if (/google.*deutsch|google.*german/i.test(n)) s += 100;
+      if (/anna|helena|petra|markus|katja|conrad|vicki|marlene|hans|enhanced|premium|neural/i.test(n)) s += 80;
+      if (/compact|espeak|robot/i.test(n)) s -= 60;
+      if (v.localService) s += 10;
+      return s;
     }
 
-    function speakGerman(text, customRate, onEnd) {
+    function loadVoices() {
+      const banner = document.getElementById("voiceBanner");
+      if (!("speechSynthesis" in window)) {
+        if (banner) banner.classList.add("show");
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      allDeVoices = voices
+        .filter(v => v.lang && v.lang.toLowerCase().startsWith("de"))
+        .sort((a, b) => scoreGermanVoice(b) - scoreGermanVoice(a));
+
+      if (selectedVoiceURI) {
+        deVoice = allDeVoices.find(v => v.voiceURI === selectedVoiceURI || v.name === selectedVoiceURI) || null;
+      }
+      if (!deVoice) deVoice = allDeVoices[0] || null;
+
+      if (banner) {
+        if (voices.length > 0 && !deVoice) banner.classList.add("show");
+        else if (deVoice) banner.classList.remove("show");
+      }
+      const sel = document.getElementById("voiceSelect");
+      if (sel && allDeVoices.length) {
+        const cur = deVoice ? deVoice.voiceURI : "";
+        sel.innerHTML = allDeVoices.map(v =>
+          `<option value="${esc(v.voiceURI)}" ${v.voiceURI === cur ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`
+        ).join("");
+      }
+    }
+
+    window.pickVoice = function(uri) {
+      selectedVoiceURI = uri;
+      try { localStorage.setItem("deutsch_hub_voice_uri", uri); } catch (e) {}
+      loadVoices();
+      speakGerman("Hallo! Guten Tag.");
+    };
+
+    let __speakTimer = null;
+    function speakGerman(text, customRate, onEnd, targetEl) {
       if (!("speechSynthesis" in window)) {
         showToast("Open in Chrome or Safari for German audio.");
         if (onEnd) onEnd();
         return;
       }
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "de-DE";
-      u.rate = customRate || state.rate;
-      const v = getGermanVoice();
-      if (v) u.voice = v;
-      if (onEnd) u.onend = onEnd;
-      window.speechSynthesis.speak(u);
+      try {
+        if (!deVoice) loadVoices();
+        const synth = window.speechSynthesis;
+        const wasBusy = synth.speaking || synth.pending;
+        clearTimeout(__speakTimer);
+        if (wasBusy) synth.cancel();
+
+        const run = () => {
+          try {
+            if (synth.paused) synth.resume();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "de-DE";
+            u.rate = (typeof customRate === "number" ? customRate : state.rate);
+            u.pitch = 1.0;
+            u.volume = 1.0;
+            if (deVoice) u.voice = deVoice;
+
+            const btn = targetEl || (typeof event !== "undefined" && event && event.currentTarget ? event.currentTarget : null);
+            const clearPulse = () => {
+              document.querySelectorAll(".speaking").forEach(el => el.classList.remove("speaking"));
+            };
+            if (btn && btn.classList && btn.classList.contains("speak-btn")) {
+              clearPulse();
+              btn.classList.add("speaking");
+            }
+            u.onend = () => { clearPulse(); if (onEnd) onEnd(); };
+            u.onerror = () => { clearPulse(); if (onEnd) onEnd(); };
+            synth.speak(u);
+          } catch (err) {
+            showToast("Could not play audio on this device.");
+            if (onEnd) onEnd();
+          }
+        };
+
+        // Tiny delay after cancel() prevents Android Chrome / iOS Safari from swallowing audio
+        if (wasBusy) __speakTimer = setTimeout(run, 45);
+        else run();
+      } catch (e) {
+        showToast("Could not play audio on this device.");
+        if (onEnd) onEnd();
+      }
     }
 
     function getDayPhrases(dayObj) {
@@ -2121,8 +2232,16 @@
           </div>
         ` : ""}
 
+        ${allDeVoices.length > 1 ? `
+          <div class="voice-picker-row">
+            <span>🎙️ Voice:</span>
+            <select id="voiceSelect" class="voice-select" onchange="pickVoice(this.value)" aria-label="Choose German voice"></select>
+            <button type="button" class="pill-btn" onclick="speakGerman('Hallo! Guten Morgen.')">Test</button>
+          </div>
+        ` : ""}
         ${viewHtml}
       `;
+      if (allDeVoices.length > 1) loadVoices();
     }
 
     // Navigation & Interactions
@@ -2353,7 +2472,12 @@
     });
 
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => {};
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      setTimeout(loadVoices, 350);
+    } else {
+      const b = document.getElementById("voiceBanner");
+      if (b) b.classList.add("show");
     }
 
     function syncFromHash() {
